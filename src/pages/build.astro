@@ -8,11 +8,14 @@
   line is generated per filter too (css counters can't cross the container's
   style containment); a tiny script mirrors it into a live region.
 */
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/projects';
 
 // hand-written projects first, then the rest of my github (see src/lib/projects.ts)
 const projects = await getProjects();
+// projects with a written case study, at /build/<case study file name>
+const studies = new Map((await getCollection('caseStudies')).map((c) => [c.data.project.id, c.id]));
 
 // ".net" can't be an id, so every tag gets a slug for ids and data attributes
 const slug = (t: string) => t.replace(/^\./, 'dot').replace(/[^a-z0-9]+/g, '-');
@@ -74,6 +77,7 @@ const filterCss = [
           projects.map((p, i) => {
             const d = p.data;
             const links = d.links.filter((l) => l.show);
+            const study = studies.get(p.id);
             return (
               <li class="proj" data-tags={d.tags.map(slug).join(' ')}>
                 <article class="row" aria-labelledby={`p-${p.id}`}>
@@ -86,8 +90,15 @@ const filterCss = [
                     </h2>
                     <p class="row-summary">{d.summary}</p>
                     <p class="row-stack">{d.stack.join(' · ')}</p>
-                    {links.length > 0 && (
+                    {(study || links.length > 0) && (
                       <ul class="row-links">
+                        {study && (
+                          <li>
+                            <a href={`/build/${study}`}>
+                              case study<span class="sr-only">: {d.title}</span> <span aria-hidden="true">→</span>
+                            </a>
+                          </li>
+                        )}
                         {links.map((l) => (
                           <li>
                             <a href={l.href}>

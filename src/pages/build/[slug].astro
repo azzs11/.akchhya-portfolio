@@ -1,0 +1,224 @@
+---
+/*
+  a case study, about two screens long. the header is the project's own
+  catalogue facts (one line, result, when, role, stack, links); the body is
+  the mdx, with its sections numbered like the research page.
+
+  the template is enforced here: if a case study is missing one of the
+  required sections, the build stops and says which.
+*/
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const SECTIONS = ['the problem', 'my part', 'how it works', 'two decisions', 'the result', 'what next'];
+
+export async function getStaticPaths() {
+  const studies = await getCollection('caseStudies');
+  return studies.map((study) => ({ params: { slug: study.id }, props: { study } }));
+}
+
+const { study } = Astro.props;
+const project = await getEntry(study.data.project);
+if (!project) throw new Error(`case study ${study.id}: no project called ${study.data.project.id}`);
+
+const { Content, headings } = await render(study);
+const h2s = headings.filter((h) => h.depth === 2).map((h) => h.text.toLowerCase());
+const missing = SECTIONS.filter((s) => !h2s.includes(s));
+if (missing.length) throw new Error(`case study ${study.id} is missing: ${missing.join(', ')}`);
+
+const d = project.data;
+const links = d.links.filter((l) => l.show);
+---
+
+<Base title={`${d.title} · case study · akchhya`} description={study.data.description} room="technobrat">
+  <article class="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-14 sm:gap-16 sm:px-8 sm:py-20">
+    <header class="cs-head">
+      <p class="label"><a href="/build">engineering & projects</a> · case study</p>
+      <h1 class="text-h1">{d.title}</h1>
+      <p class="cs-line">{study.data.line}</p>
+
+      <div class="cs-facts">
+        {
+          d.result && (
+            <div class="cs-result">
+              <p class="label">{d.result.kind === 'scale' ? 'scale' : 'result'}</p>
+              <p class="result-short">{d.result.short}</p>
+              <p class="text-small">{d.result.full}</p>
+            </div>
+          )
+        }
+
+        <dl class="cs-meta">
+          {d.dates && (<><dt>when</dt><dd>{d.dates}</dd></>)}
+          <dt>role</dt>
+          <dd>{d.role}</dd>
+          {d.status && (<><dt>status</dt><dd>{d.status}</dd></>)}
+          <dt>stack</dt>
+          <dd>{d.stack.join(' · ')}</dd>
+        </dl>
+      </div>
+
+      {
+        links.length > 0 && (
+          <ul class="cs-links">
+            {links.map((l) => (
+              <li>
+                <a href={l.href}>
+                  <span class="sr-only">{d.title} on </span>
+                  {l.label} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="cs-body">
+      <Content />
+    </div>
+
+    <p class="label"><a href="/build">← all projects</a></p>
+  </article>
+</Base>
+
+<style>
+  .cs-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .cs-line {
+    max-width: 42rem;
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  /* result and facts side by side on a hairline, like the ledger row */
+  .cs-facts {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 48rem) {
+    .cs-facts {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  .cs-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    max-width: 30rem;
+  }
+
+  .result-short {
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    padding: 0.1rem 0.45rem;
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .cs-meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 1rem;
+    align-content: start;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+  }
+
+  .cs-meta dt {
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    opacity: 0.75;
+    padding-top: 0.1rem;
+  }
+
+  .cs-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  /* ── body: the mdx. sections numbered like a paper, on a ruled line ── */
+  .cs-body {
+    counter-reset: section;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .cs-body :global(h2) {
+    counter-increment: section;
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-top: 2.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-h2);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .cs-body :global(h2::before) {
+    content: counter(section);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .cs-body > :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .cs-body :global(h3) {
+    margin-top: 0.75rem;
+    font-size: var(--text-h3);
+    font-weight: 600;
+  }
+
+  .cs-body :global(p),
+  .cs-body :global(ul),
+  .cs-body :global(ol) {
+    max-width: 42rem;
+    text-wrap: pretty;
+  }
+
+  .cs-body :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-left: 1.25rem;
+    list-style: square;
+  }
+
+  .cs-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .cs-body :global(.xstack) {
+    margin-block: 0.5rem 1rem;
+  }
+</style>

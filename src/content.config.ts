@@ -1,5 +1,5 @@
 import { defineCollection, reference } from 'astro:content';
-import { file } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /*
@@ -63,4 +63,20 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { papers, projects };
+/*
+  case studies: one mdx file per project in src/content/case-studies, served
+  at /build/<file name>. the header (title, dates, role, result) comes from the
+  project it points at, so facts live in one place. the body follows the
+  template, and the page refuses to build if a section is missing:
+  the problem · my part · how it works · two decisions · the result · what next
+*/
+const caseStudies = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: 'src/content/case-studies' }),
+  schema: z.object({
+    project: reference('projects'),
+    line: z.string(), // the one line under the title, lowercase
+    description: z.string(), // meta description, sentence case
+  }),
+});
+
+export const collections = { papers, projects, caseStudies };
