@@ -1,0 +1,58 @@
+[
+  {
+    "name": "heritagerec",
+    "url": "https://github.com/azzs11/heritagerec",
+    "description": "Multilingual heritage retrieval and recommendation: a knowledge-graph and text retrieval, and a public benchmark.",
+    "language": "Python",
+    "topics": [],
+    "created": "2025-10-30",
+    "pushed": "2026-11-30"
+  },
+  {
+    "name": "chronolog",
+    "url": "https://github.com/azzs11/chronolog",
+    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
+    "homepage": "https://chronolog.akchhya.xyz/incidents",
+    "language": "TypeScript",
+    "topics": [],
+    "created": "2025-11-28",
+    "pushed": "2026-11-27"
+  },
+  {
+    "name": "pigeonhole",
+    "url": "https://github.com/azzs11/pigeonhole",
+    "description": "Durable, idempotent email delivery for .NET with provider failover and an Agent Send Guard that lets AI agents send mail safely. Includes MailChaos, a failure-injection benchmark.",
+    "language": "C#",
+    "topics": [],
+    "created": "2026-02-02",
+    "pushed": "2026-11-26"
+  },
+  {
+    "name": "sprout",
+    "url": "https://github.com/azzs11/sprout",
+    "description": "Your codebase's memory: ask why a line exists and get answers cited from git history, and warn people and AI agents before they undo a past fix. Local-first CLI + MCP server. Early stage.",
+    "language": "Python",
+    "topics": [],
+    "created": "2026-11-22",
+    "pushed": "2026-11-26"
+  },
+  {
+    "name": "refract",
+    "url": "https://github.com/azzs11/refract",
+    "description": "Same pattern, different meaning: see exactly where. Refract compiles one regex (look-around included) into automata for JavaScript, Python, Go, Java and Rust, finds the shortest input where the engines disagree, predicts ReDoS per engine, and confirms every answer on the real engines.",
+    "language": "Rust",
+    "topics": [],
+    "created": "2026-11-23",
+    "pushed": "2026-11-25"
+  },
+  {
+    "name": "RateLab",
+    "url": "https://github.com/azzs11/RateLab",
+    "description": "Distributed rate limiter in Rust that measures its own accuracy. Five coordination strategies, adaptive quota leasing, adaptive concurrency limits, token-aware LLM limits, live WASM playground. On crates.io as ratelab.",
+    "homepage": "https://azzs11.github.io/RateLab/",
+    "language": "Rust",
+    "topics": [],
+    "created": "2025-12-05",
+    "pushed": "2026-11-22"
+  }
+]
