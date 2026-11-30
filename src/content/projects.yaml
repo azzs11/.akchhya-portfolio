@@ -1,6 +1,6 @@
 # the /build catalogue, in display order.
 # rule: only confirmed facts. leave a field out rather than guess.
-# still to fill: sprout (result), pigeonhole (status, result), chronolog (exact libraries, months).
+# still to fill: sprout (result), pigeonhole (status), chronolog (exact libraries, months).
 
 - id: itihasa
   title: Itihasa
@@ -65,8 +65,11 @@
   summary: Durable, idempotent email delivery with an outbox, retries and provider failover, plus an Agent Send Guard that lets AI agents send mail only within set caps, to trusted recipients and with human approval.
   dates: feb 2026 – now
   role: sole developer
-  stack: [.NET 8, PostgreSQL]
+  stack: [.NET 10, PostgreSQL]
   tags: [.net, postgres]
+  result:
+    short: 0 duplicates
+    full: 0 lost and 0 duplicates per 10,000 messages at up to 10% provider faults, where an outbox alone sent 488 twice.
   links:
     - { label: github, href: "https://github.com/azzs11/pigeonhole" }
 
