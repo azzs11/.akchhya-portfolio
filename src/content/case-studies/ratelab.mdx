@@ -1,0 +1,48 @@
+---
+project: ratelab
+line: a rust rate limiter that measures what exactness costs when a cluster shares one limit.
+description: How Ratelab lets three nodes share one rate limit with 65% fewer Redis calls than exact central limiting, at 1.73% admission error, and how that was measured.
+---
+import ExplodedStack from '../../components/ExplodedStack.astro';
+
+## the problem
+
+When several servers share one rate limit, the exact way is to ask a central store on every decision: one round trip each time. The cheaper ways decide locally and drift from the limit, and how far they drift is rarely measured.
+
+## my part
+
+I built all of it, alone: the library with five algorithms and five coordination strategies, adaptive quota leasing (a protocol of my own), the Axum server, the deterministic simulator, the benchmark, the WebAssembly playground and a six-page report on the method and results.
+
+## how it works
+
+<ExplodedStack
+  caption="one request, top to bottom. the lit layer is where the 65% comes from."
+  layers={[
+    { name: 'request', note: 'Arrives at one of three Axum nodes, keyed by its API key.' },
+    { name: 'concurrency limit', note: 'Gradient2 sheds overload with a 503. It kept 95.9% of goodput at 3× capacity.' },
+    { name: 'algorithm', note: 'One of five, from token bucket to GCRA. A refusal is a 429 with the IETF RateLimit headers.' },
+    { name: 'coordination', note: 'How three nodes share one limit. Adaptive leasing: 65% fewer store calls at 1.73% error.', highlight: true },
+    { name: 'shared store', note: 'Redis, with Lua scripts and the store’s own clock.' },
+  ]}
+/>
+
+## two decisions
+
+### every strategy is a state machine with no i/o
+
+The same strategy code runs in the deterministic simulator, in the real server against Redis, and in the browser. That made it possible to feed the simulator and a real three-node cluster the same recorded requests and compare them: the largest gap was 0.12 percentage points of admission error and 1.0% in store calls.
+
+### leases sized to demand, not fixed
+
+Fixed leasing borrows the same chunk of quota every time. Adaptive leasing grows the lease when a node is busy and returns it when idle. On three nodes it cut admission error from 2.16% to 1.73% on steady traffic, and from 3.29% to 2.59% on skewed traffic, for 354 store calls per 1,000 decisions instead of 306.
+
+## the result
+
+Adaptive leasing made 354 store calls per 1,000 decisions against 1,000 for exact central limiting, 65% fewer, at 1.73% admission error. That is three simulated nodes sharing one limit on steady traffic, every decision scored against an exact oracle. Every number is generated from the benchmark's result files and can be reproduced with one command.
+
+The cluster run puts the nodes, Redis and the load generator on one machine, so it shows how the protocol behaves, not a production deployment.
+
+## what next
+
+- Multi-tier limits: per user, IP, endpoint and global, combined from a policy file with hot reload.
+- Further out: an Envoy-compatible gRPC rate limit service, a multi-region mode, and a TLA+ model of the leasing protocol.
