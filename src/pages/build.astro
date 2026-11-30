@@ -8,10 +8,11 @@
   line is generated per filter too (css counters can't cross the container's
   style containment); a tiny script mirrors it into a live region.
 */
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+// hand-written projects first, then the rest of my github (see src/lib/projects.ts)
+const projects = await getProjects();
 
 // ".net" can't be an id, so every tag gets a slug for ids and data attributes
 const slug = (t: string) => t.replace(/^\./, 'dot').replace(/[^a-z0-9]+/g, '-');
@@ -35,7 +36,7 @@ const filterCss = [
 
 <Base
   title="engineering & projects · akchhya"
-  description="Systems I've designed, built and measured: Itihasa, Ratelab, ChronoLog, Sprout, a scalable email service and HeritageRec."
+  description={`Systems I've designed, built and measured: ${projects.map((p) => p.data.title).join(', ')}.`}
   room="technobrat"
 >
   <style is:inline set:html={filterCss} />
@@ -106,8 +107,12 @@ const filterCss = [
                         <dd>{d.dates}</dd>
                       </>
                     )}
-                    <dt>role</dt>
-                    <dd>{d.role}</dd>
+                    {d.role && (
+                      <>
+                        <dt>role</dt>
+                        <dd>{d.role}</dd>
+                      </>
+                    )}
                     {d.status && (
                       <>
                         <dt>status</dt>
