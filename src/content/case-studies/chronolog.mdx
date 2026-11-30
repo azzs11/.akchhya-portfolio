@@ -1,0 +1,49 @@
+---
+project: chronolog
+line: an open root-cause engine for logs that shows its evidence and publishes its own report card.
+description: How ChronoLog's learned ranker names the faulty service in the top 3 for 52.6% of 359 real incidents, twice the old hand-written rules, with every claim citing its log lines.
+---
+import ExplodedStack from '../../components/ExplodedStack.astro';
+
+## the problem
+
+When one service breaks, every service starts logging errors at once, and the loudest or first one is usually not the culprit: the first service to log an error is in the top 3 only 28.1% of the time. Root-cause tools that do better mostly ask you to trust a number without showing where it came from.
+
+## my part
+
+I built it alone: the TypeScript engine and its port of Drain, the RootRank ranker and the benchmark it is scored on, the web app, the API, a command-line tool and an MCP server for AI agents.
+
+## how it works
+
+<ExplodedStack
+  caption="from raw logs to a case file. the lit layer is the learned ranker."
+  layers={[
+    { name: 'logs', note: 'Live, from files or the command line, one stream per service.' },
+    { name: 'templates', note: 'Drain folds similar lines into one template. The TypeScript port matches the Python original exactly.' },
+    { name: 'signals', note: 'Per service: messages it never logged before, error spikes, who names whom, and timing.' },
+    { name: 'rootrank', note: 'LightGBM learning to rank, exported as JSON trees and scored in plain TypeScript.', highlight: true },
+    { name: 'case file', note: 'The suspects in order, every evidence sentence citing its log ids.' },
+    { name: 'story', note: 'Optional: a local model retells the facts, and a checker drops any sentence it can’t back up.' },
+  ]}
+/>
+
+## two decisions
+
+### train in python, score in one typescript engine
+
+RootRank is trained offline in Python and exported as JSON trees. One pure TypeScript engine, with no I/O, scores it in the server, the browser and the CLI, so the live demo runs the same model as a real install. A parity test holds the TypeScript Drain port to the Python original on real incidents.
+
+### the summary model never sees raw logs
+
+Case summaries come from a small local model that only gets numbered facts the engine already computed, and must cite them. A checker then reads every sentence and drops any that gives an unstated reason, names no suspect, cites the wrong service, uses a number not in its facts, or cites nothing. On 30 simulated incidents it kept 90.6% of sentences, with 89.2% citation precision, in under 3 seconds per summary at the median.
+
+## the result
+
+On 359 real incidents from RCAEval (logs only, scored on services the model never saw in training), RootRank puts the faulty service in the top 3 for 52.6% of them and first for 37.2%. The old hand-written rules manage 26.5% and 7.8%, and the first-error rule 28.1% and 7.2%. Against first-error the gain is 24.5 points in the top 3, with a paired interval of +10.6 to +36.6.
+
+The report card keeps the weak grades too. The untrained "faces" signal ties RootRank in the top 3; the ranker's edge is in first place (37.2% against 26.2%). Resource faults reach only 36.8% in the top 3, while code faults reach 100% because they were injected by restarting the service. Every number is generated from the benchmark's result files, and a test fails if the app and the results ever disagree.
+
+## what next
+
+- Resource faults (CPU, memory, disk, network) are the weakest grade, and logs alone barely show them. Metrics and traces are the obvious next signal.
+- The confidence words are relative weights, not probabilities. Calibrating them would make "possible, 0.27" mean something on its own.
