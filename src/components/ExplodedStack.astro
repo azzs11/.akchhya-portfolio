@@ -1,0 +1,178 @@
+---
+/*
+  an exploded view of a system: one sheet of paper per layer, drawn flat in
+  isometric, top of the stack first. as the figure scrolls into view the
+  sheets lift apart and each one gets its note; as it scrolls out they settle
+  back into one stack.
+
+  plain css, no js. the motion is a scroll-driven animation on a named view
+  timeline, so it only runs where animation-timeline is supported and motion
+  is welcome. everywhere else (firefox, reduced motion, no css) the figure is
+  simply shown apart, which is also the clearest way to read it.
+
+  notes should stay short (a name and one or two lines): the collapse is
+  measured in fixed row heights, so a note that wraps a lot loosens the stack.
+
+  <ExplodedStack
+    caption="one request, top to bottom."
+    layers={[
+      { name: 'request', note: 'Arrives at one of three nodes.' },
+      { name: 'strategy', note: 'How the nodes share one limit.', highlight: true },
+    ]}
+  />
+*/
+interface Layer {
+  name: string; // lowercase, shown as the layer's heading
+  note: string; // one or two short sentences
+  highlight?: boolean; // filled with the room accent: the layer the result comes from
+}
+
+interface Props {
+  layers: Layer[];
+  caption?: string;
+  class?: string;
+}
+
+const { layers, caption, class: extra } = Astro.props;
+const n = layers.length;
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<figure class:list={['xstack', extra]}>
+  <ol class="xstack-layers" style={`--n: ${n}`}>
+    {
+      layers.map((l, i) => (
+        <li class="xstack-layer" style={`--i: ${i}`}>
+          <div class="xstack-cell" aria-hidden="true">
+            <div class:list={['xstack-sheet', { 'is-lit': l.highlight }]}>
+              <span class="label">{pad(i)}</span>
+            </div>
+          </div>
+          <span class="xstack-leader" aria-hidden="true" />
+          <div class="xstack-note">
+            <p class="label">
+              {pad(i)} · {l.name}
+            </p>
+            <p class="text-small">{l.note}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption class="xstack-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .xstack {
+    container-type: inline-size;
+  }
+
+  .xstack-layers {
+    /* the sheet is a square; drawn in isometric it is ~1.41 wide, ~0.71 tall */
+    --sheet: clamp(5rem, 18cqi, 8.5rem);
+    --row: max(calc(var(--sheet) * 0.71 + 1.75rem), 7.5rem);
+    --depth: 0.85rem; /* gap between sheets once they are stacked */
+
+    display: flex;
+    flex-direction: column;
+    view-timeline: --xstack block;
+  }
+
+  .xstack-layer {
+    position: relative;
+    z-index: calc(var(--n) - var(--i)); /* upper sheets lie on top of lower ones */
+    display: grid;
+    grid-template-columns: calc(var(--sheet) * 1.45) 1.75rem minmax(0, 1fr);
+    align-items: center;
+    min-height: var(--row);
+  }
+
+  .xstack-cell {
+    position: relative;
+    height: var(--row);
+  }
+
+  /*
+    a flat sheet, laid down in isometric. it is a piece of paper, so it gets
+    the 2px edge, but no offset shadow: nothing here can be pressed.
+    --dy is how far this sheet travels to reach its place in the stack.
+  */
+  .xstack-sheet {
+    --dy: calc(((var(--n) - 1) / 2 - var(--i)) * (var(--row) - var(--depth)));
+
+    position: absolute;
+    top: calc(50% - var(--sheet) / 2);
+    left: calc(50% - var(--sheet) / 2);
+    width: var(--sheet);
+    height: var(--sheet);
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--surface);
+    color: var(--text);
+    transform: rotateX(60deg) rotateZ(-45deg);
+  }
+
+  .xstack-sheet.is-lit {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .xstack-leader {
+    border-top: 1px dotted var(--line);
+    opacity: 0.6;
+  }
+
+  .xstack-note {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.6rem 0 0.6rem 0.6rem;
+    max-width: 34rem;
+  }
+
+  .xstack-caption {
+    margin-top: 1.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    text-transform: lowercase;
+  }
+
+  /*
+    the moment: stacked → apart → stacked, scrubbed by the figure's own
+    passage through the viewport (0% = its top enters, 100% = its bottom leaves).
+    apart from 45% to 70%, which covers the stretch where all of it is on screen.
+  */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .xstack-sheet,
+      .xstack-leader,
+      .xstack-note {
+        animation-timeline: --xstack;
+        animation-range: cover 0% cover 100%;
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+        animation-duration: auto;
+      }
+
+      .xstack-sheet { animation-name: xstack-split; }
+      .xstack-leader,
+      .xstack-note { animation-name: xstack-note; }
+    }
+  }
+
+  @keyframes xstack-split {
+    0%, 15% { translate: 0 var(--dy); animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1); }
+    45%, 70% { translate: 0 0; }
+    95%, 100% { translate: 0 var(--dy); }
+  }
+
+  @keyframes xstack-note {
+    0%, 22% { opacity: 0; translate: -0.5rem 0; }
+    42%, 70% { opacity: 1; translate: 0 0; }
+    85%, 100% { opacity: 0; translate: -0.5rem 0; }
+  }
+</style>

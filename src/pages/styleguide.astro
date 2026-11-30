@@ -4,6 +4,7 @@ import { rooms } from '../data/rooms';
 import Button from '../components/Button.astro';
 import CatalogueCard from '../components/CatalogueCard.astro';
 import Annotated from '../components/Annotated.astro';
+import ExplodedStack from '../components/ExplodedStack.astro';
 
 const palette = [
   { name: 'paper', hex: '#FBF0E8', role: 'canvas', note: 'ink on it 16.5:1', cls: 'bg-paper text-ink' },
@@ -113,6 +114,21 @@ const themes = ['light', 'night'] as const;
           <p>↳ <a href="/build">itihasa</a></p>
         </Fragment>
       </Annotated>
+    </section>
+
+    <section aria-labelledby="exploded" class="flex flex-col gap-6" data-room="technobrat">
+      <h2 id="exploded" class="text-h2">exploded diagram</h2>
+      <p class="max-w-prose text-small">ExplodedStack.astro: a system as a stack of sheets that lift apart as it scrolls through view and settle back as it leaves. CSS scroll-driven, no JS; shown apart without support or with reduced motion.</p>
+      <ExplodedStack
+        caption="ratelab, one request top to bottom. the lit layer is where the 65% comes from."
+        layers={[
+          { name: 'request', note: 'Arrives at one of three Axum nodes, keyed by its API key.' },
+          { name: 'concurrency limit', note: 'Gradient2 sheds overload with a 503. It kept 95.9% of goodput at 3× capacity.' },
+          { name: 'algorithm', note: 'One of five, from token bucket to GCRA. A refusal is a 429 with the IETF RateLimit headers.' },
+          { name: 'coordination', note: 'How three nodes share one limit. Adaptive leasing: 65% fewer store calls at 1.73% error.', highlight: true },
+          { name: 'shared store', note: 'Redis, with Lua scripts and the store’s own clock.' },
+        ]}
+      />
     </section>
 
     <section aria-labelledby="links" class="flex flex-col gap-6">
