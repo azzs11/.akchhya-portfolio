@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "sync:github": "node scripts/sync-github.mjs"
+    "sync:github": "node scripts/sync-github.mjs",
+    "test": "node --test src/lib/*.test.ts"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
