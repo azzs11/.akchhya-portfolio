@@ -4,6 +4,7 @@ line: a rust rate limiter that measures what exactness costs when a cluster shar
 description: How Ratelab lets three nodes share one rate limit with 65% fewer Redis calls than exact central limiting, at 1.73% admission error, and how that was measured.
 ---
 import ExplodedStack from '../../components/ExplodedStack.astro';
+import TokenBucketPlayground from '../../components/TokenBucketPlayground.astro';
 
 ## the problem
 
@@ -25,6 +26,12 @@ I built all of it, alone: the library with five algorithms and five coordination
     { name: 'shared store', note: 'Redis, with Lua scripts and the store’s own clock.' },
   ]}
 />
+
+### try the token bucket
+
+One of the five algorithms, the same arithmetic as the library. The bucket holds the limit and refills continuously, the whole limit once per window; a request takes a token or gets a 429 with the headers Ratelab’s server sends. Send twenty at once to see a burst meet the limit.
+
+<TokenBucketPlayground />
 
 ## two decisions
 

@@ -1,0 +1,383 @@
+---
+/*
+  the token bucket playground: ratelab's token bucket (src/lib/token-bucket.ts),
+  driven by hand. press to send a request; each one takes a token or comes back
+  429 with the headers ratelab's server would send. sliders set the limit and
+  the window, which together set the refill rate.
+
+  plain typescript, no framework. it only animates while the bucket is
+  refilling and stops once it is full. without js the controls stay disabled
+  and a note says so; the text around it still explains the idea.
+
+  paper rules: the bucket and the response are pieces of paper (2px edge, no
+  shadow); only the buttons carry the offset shadow, because only they press.
+*/
+import Button from './Button.astro';
+
+interface Props {
+  limit?: number; // tokens per window, 1–20
+  windowS?: number; // seconds, 1–10
+}
+
+const { limit = 10, windowS = 2 } = Astro.props;
+const SLOTS = 20; // the most tokens the limit slider allows
+---
+
+<figure class="tb" data-tb data-limit={limit} data-window={windowS}>
+  <div class="tb-grid">
+    <div class="tb-left">
+      <div class="tb-bucket" aria-hidden="true">
+        {Array.from({ length: SLOTS }, (_, i) => <span class="tb-token" data-on={i < limit ? '' : undefined} />)}
+      </div>
+      <p class="tb-level">
+        <span data-tb-level>{limit}</span> of <span data-tb-cap>{limit}</span> tokens ·
+        refills <span data-tb-rate>1 every {Math.round((windowS * 1000) / limit)} ms</span>
+      </p>
+
+      <div class="tb-buttons">
+        <Button variant="accent" data-tb-send disabled>send a request</Button>
+        <Button variant="primary" data-tb-burst disabled>send 20 at once</Button>
+        <Button variant="ghost" data-tb-reset disabled>reset</Button>
+      </div>
+
+      <div class="tb-sliders">
+        <label class="tb-slider">
+          <span class="label">limit</span>
+          <input type="range" min="1" max="20" step="1" value={limit} data-tb-limit disabled />
+          <output data-tb-limit-out>{limit} tokens</output>
+        </label>
+        <label class="tb-slider">
+          <span class="label">window</span>
+          <input type="range" min="1" max="10" step="1" value={windowS} data-tb-window disabled />
+          <output data-tb-window-out>{windowS} s</output>
+        </label>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <p class="label">last response</p>
+      <pre class="tb-response" data-tb-response>no requests yet. press “send a request”.</pre>
+      <p class="label">last 40 responses</p>
+      <ol class="tb-strip" data-tb-strip aria-hidden="true"></ol>
+      <p class="tb-tally" data-tb-tally>0 allowed · 0 refused</p>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-tb-status></p>
+  <noscript><p class="tb-noscript">the playground needs javascript to run. the bucket above holds {limit} tokens and refills {limit} every {windowS} seconds.</p></noscript>
+</figure>
+
+<style>
+  .tb {
+    container-type: inline-size;
+  }
+
+  .tb-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @container (min-width: 46rem) {
+    .tb-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  .tb-left,
+  .tb-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  /* the bucket: a sheet of paper with the tokens laid out on it */
+  .tb-bucket {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  .tb-token {
+    --fill: 1;
+    display: none;
+    aspect-ratio: 1;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    /* filled from the bottom, so a refilling token visibly rises */
+    background: linear-gradient(
+      to top,
+      var(--accent) calc(var(--fill) * 100%),
+      transparent calc(var(--fill) * 100%)
+    );
+  }
+
+  .tb-token[data-on] {
+    display: block;
+  }
+
+  .tb-token[data-empty] {
+    border-style: dashed;
+  }
+
+  /* a token being spent pops off the sheet */
+  .tb-token.is-taken {
+    animation: tb-take var(--duration-slow) var(--ease-spring);
+  }
+
+  @keyframes tb-take {
+    40% { translate: 0 -0.4rem; scale: 1.15; }
+  }
+
+  .tb-level {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+  }
+
+  .tb-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .tb-buttons :global(button:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .tb-sliders {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .tb-slider {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 5.5rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .tb-slider input {
+    width: 100%;
+    accent-color: var(--strong);
+  }
+
+  .tb-slider output {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    text-align: right;
+  }
+
+  /* the response: printed out like a receipt from the server */
+  .tb-response {
+    min-height: 8.5rem;
+    margin: 0;
+    padding: 1rem 1.1rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-card);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .tb-response :global(.ok) {
+    padding: 0 0.3rem;
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .tb-response :global(.no) {
+    padding: 0 0.3rem;
+    background-color: var(--text);
+    color: var(--surface);
+  }
+
+  .tb-response :global(.note) {
+    opacity: 0.7;
+  }
+
+  /* one tick per response, newest on the left */
+  .tb-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    min-height: 1.6rem;
+  }
+
+  .tb-strip :global(li) {
+    width: 0.6rem;
+    height: 1.6rem;
+    border: 1.5px solid var(--line);
+    border-radius: 2px;
+    animation: tb-tick var(--duration-base) var(--ease-spring) both;
+    animation-delay: calc(var(--n, 0) * 30ms);
+  }
+
+  .tb-strip :global(li.ok) {
+    background-color: var(--accent);
+  }
+
+  /* refused: struck through, readable without colour */
+  .tb-strip :global(li.no) {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--line) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+
+  @keyframes tb-tick {
+    from { translate: 0 -0.5rem; opacity: 0; }
+  }
+
+  .tb-tally {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+  }
+
+  .tb-noscript {
+    margin-top: 1rem;
+    font-size: var(--text-small);
+  }
+</style>
+
+<script>
+  import { TokenBucket, policyHeader, rateLimitHeader, retryAfterHeader, type Decision } from '../lib/token-bucket';
+
+  const POLICY = 'playground';
+  const STRIP = 40;
+
+  const fmtMs = (ms: number) => (ms >= 1000 ? `${+(ms / 1000).toFixed(2)} s` : `${Math.round(ms)} ms`);
+
+  function setup(root: HTMLElement) {
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const tokens = [...root.querySelectorAll<HTMLElement>('.tb-token')];
+    const send = $<HTMLButtonElement>('[data-tb-send]');
+    const burst = $<HTMLButtonElement>('[data-tb-burst]');
+    const reset = $<HTMLButtonElement>('[data-tb-reset]');
+    const limitIn = $<HTMLInputElement>('[data-tb-limit]');
+    const windowIn = $<HTMLInputElement>('[data-tb-window]');
+    const limitOut = $<HTMLOutputElement>('[data-tb-limit-out]');
+    const windowOut = $<HTMLOutputElement>('[data-tb-window-out]');
+    const level = $<HTMLElement>('[data-tb-level]');
+    const cap = $<HTMLElement>('[data-tb-cap]');
+    const rate = $<HTMLElement>('[data-tb-rate]');
+    const response = $<HTMLElement>('[data-tb-response]');
+    const strip = $<HTMLElement>('[data-tb-strip]');
+    const tally = $<HTMLElement>('[data-tb-tally]');
+    const status = $<HTMLElement>('[data-tb-status]');
+
+    let bucket: TokenBucket;
+    let allowed = 0;
+    let refused = 0;
+    let frame = 0;
+
+    function configure() {
+      const limit = Number(limitIn.value);
+      const windowMs = Number(windowIn.value) * 1000;
+      bucket = new TokenBucket(limit, windowMs, performance.now());
+      limitOut.value = `${limit} token${limit === 1 ? '' : 's'}`;
+      windowOut.value = `${windowIn.value} s`;
+      cap.textContent = String(limit);
+      rate.textContent = `1 every ${fmtMs(windowMs / limit)}`;
+      tokens.forEach((t, i) => t.toggleAttribute('data-on', i < limit));
+      draw();
+    }
+
+    // paint the bucket; keep going only while it is still refilling
+    function draw() {
+      cancelAnimationFrame(frame);
+      const now = performance.now();
+      const have = bucket.tokens(now);
+      tokens.forEach((t, i) => {
+        const fill = Math.max(0, Math.min(1, have - i));
+        t.style.setProperty('--fill', String(fill));
+        t.toggleAttribute('data-empty', fill < 1);
+      });
+      level.textContent = String(Math.floor(have));
+      if (have < bucket.limit) frame = requestAnimationFrame(draw);
+    }
+
+    function print(d: Decision) {
+      const lines = d.allowed
+        ? ['HTTP/1.1 <span class="ok">200 OK</span>']
+        : ['HTTP/1.1 <span class="no">429 Too Many Requests</span>'];
+      lines.push(`RateLimit-Policy: ${policyHeader(POLICY, bucket.limit, bucket.windowMs)}`);
+      lines.push(`RateLimit: ${rateLimitHeader(POLICY, d)}`);
+      if (!d.allowed) {
+        const retry = retryAfterHeader(d);
+        if (retry !== null) {
+          lines.push(`Retry-After: ${retry}`);
+          lines.push(`<span class="note"># exact wait ${fmtMs(d.retryAfterMs!)}; headers round up to whole seconds</span>`);
+        }
+      }
+      response.innerHTML = lines.join('\n');
+    }
+
+    function tick(d: Decision, n: number) {
+      const li = document.createElement('li');
+      li.className = d.allowed ? 'ok' : 'no';
+      li.style.setProperty('--n', String(n));
+      strip.prepend(li);
+      while (strip.children.length > STRIP) strip.lastElementChild!.remove();
+    }
+
+    function fire(count: number) {
+      const now = performance.now();
+      const before = Math.floor(bucket.tokens(now));
+      let last!: Decision;
+      let ok = 0;
+      for (let i = 0; i < count; i++) {
+        last = bucket.check(now);
+        if (last.allowed) ok++;
+        tick(last, count === 1 ? 0 : i);
+      }
+      allowed += ok;
+      refused += count - ok;
+
+      // pop the tokens that were just spent (the highest full ones)
+      for (let i = before - ok; i < before; i++) {
+        const t = tokens[i];
+        t.classList.remove('is-taken');
+        void t.offsetWidth; // restart the animation
+        t.classList.add('is-taken');
+      }
+
+      print(last);
+      tally.textContent = `${allowed} allowed · ${refused} refused`;
+      status.textContent =
+        count === 1
+          ? last.allowed
+            ? `200, ${last.remaining} token${last.remaining === 1 ? '' : 's'} left`
+            : `429, retry after ${fmtMs(last.retryAfterMs ?? 0)}`
+          : `${count} sent at once: ${ok} allowed, ${count - ok} refused`;
+      draw();
+    }
+
+    send.addEventListener('click', () => fire(1));
+    burst.addEventListener('click', () => fire(20));
+    reset.addEventListener('click', () => {
+      allowed = refused = 0;
+      strip.replaceChildren();
+      tally.textContent = '0 allowed · 0 refused';
+      response.textContent = 'no requests yet. press “send a request”.';
+      status.textContent = 'reset: the bucket is full again';
+      configure();
+    });
+    limitIn.addEventListener('input', configure);
+    windowIn.addEventListener('input', configure);
+
+    for (const el of [send, burst, reset, limitIn, windowIn]) el.disabled = false;
+    configure();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-tb]').forEach(setup);
+</script>
