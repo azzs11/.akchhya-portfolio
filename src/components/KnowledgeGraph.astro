@@ -1,0 +1,453 @@
+---
+/*
+  the knowledge graph: how projects, research themes, shared stack, the paper
+  and my research connect. the layout is computed at build time
+  (src/lib/graph.ts), so this ships finished svg that reads without js.
+
+  - hover or focus a node: it and its neighbours stay lit, the rest fades.
+  - drag a node: d3-force loads then (and only then) and the graph comes
+    alive around it. reduced motion keeps it still.
+  - narrow screens get a designed list instead: each theme with what it
+    carries, as plain links.
+
+  paper rules: things you can click (projects, the paper, the research) are
+  paper cards with the offset shadow; themes and stack are plain type.
+*/
+import type { Graph, GraphNode } from '../lib/graph';
+
+interface Props {
+  graph: Graph;
+  caption?: string;
+}
+
+const { graph, caption } = Astro.props;
+const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+
+// for the list view: each theme with the linkable things around it
+const neighbours = (id: string) =>
+  graph.links
+    .filter((l) => l.source === id || l.target === id)
+    .map((l) => byId.get(l.source === id ? l.target : l.source)!)
+    .filter((n) => n.href)
+    .sort((a, b) => (a.kind === b.kind ? a.label.localeCompare(b.label) : a.kind === 'project' ? -1 : 1));
+const themesList = graph.nodes.filter((n) => n.kind === 'theme').map((t) => ({ theme: t, items: neighbours(t.id) }));
+
+const clickable = (n: GraphNode) => Boolean(n.href);
+// what the live script needs: positions, sizes and links
+const data = JSON.stringify({
+  nodes: graph.nodes.map(({ id, x, y, w, kind }) => ({ id, x, y, w, kind })),
+  links: graph.links,
+});
+---
+
+<figure class="kg" data-kg>
+  <svg
+    class="kg-svg"
+    viewBox={`0 0 ${graph.width} ${graph.height}`}
+    role="group"
+    aria-label="knowledge graph of my projects, research themes and shared stack"
+  >
+    <g class="kg-links">
+      {
+        graph.links.map((l) => {
+          const a = byId.get(l.source)!;
+          const b = byId.get(l.target)!;
+          return (
+            <line
+              data-a={l.source}
+              data-b={l.target}
+              class:list={{ 'is-stack': b.kind === 'stack' }}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+            />
+          );
+        })
+      }
+    </g>
+    <g class="kg-nodes">
+      {
+        graph.nodes.map((n) =>
+          clickable(n) ? (
+            <a href={n.href} class={`kg-node kg-${n.kind}`} data-id={n.id} transform={`translate(${n.x} ${n.y})`}>
+              <rect class="kg-shadow" x={-n.w / 2 + 3} y={-n.h / 2 + 3} width={n.w} height={n.h} rx="6" />
+              <rect class="kg-card" x={-n.w / 2} y={-n.h / 2} width={n.w} height={n.h} rx="6" />
+              <text dy="0.35em">{n.label}</text>
+            </a>
+          ) : n.kind === 'theme' ? (
+            <g class="kg-node kg-theme" data-id={n.id} transform={`translate(${n.x} ${n.y})`}>
+              <text dy="0.3em">{n.label}</text>
+              <rect class="kg-rule" x={-n.w / 2} y="10" width={n.w} height="2" />
+            </g>
+          ) : (
+            <g class="kg-node kg-stack" data-id={n.id} transform={`translate(${n.x} ${n.y})`}>
+              <circle cx={-n.w / 2 + 4} r="3" />
+              <text x={-n.w / 2 + 12} dy="0.35em">
+                {n.label}
+              </text>
+            </g>
+          ),
+        )
+      }
+    </g>
+  </svg>
+
+  <div class="kg-list">
+    {
+      themesList.map(({ theme, items }) => (
+        <section class="kg-list-theme">
+          <h3>{theme.label}</h3>
+          <ul>
+            {items.map((n) => (
+              <li>
+                <a href={n.href}>{n.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  {caption && <figcaption class="kg-caption">{caption}</figcaption>}
+  <script type="application/json" data-kg-data set:html={data} />
+</figure>
+
+<style>
+  .kg {
+    container-type: inline-size;
+  }
+
+  .kg-svg {
+    display: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .kg-list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @container (min-width: 40rem) {
+    .kg-svg {
+      display: block;
+    }
+
+    .kg-list {
+      display: none;
+    }
+  }
+
+  /* ── links ── */
+  .kg-links line {
+    stroke: var(--line);
+    stroke-width: 1;
+    opacity: 0.3;
+    transition: opacity var(--duration-quick) ease;
+  }
+
+  .kg-links line.is-stack {
+    stroke-dasharray: 2 4;
+  }
+
+  /* ── nodes ── */
+  .kg-node {
+    transition: opacity var(--duration-quick) ease;
+  }
+
+  .kg-node text {
+    fill: var(--text);
+  }
+
+  .kg-project text,
+  .kg-paper text,
+  .kg-research text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-anchor: middle;
+  }
+
+  .kg-card {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 2;
+  }
+
+  .kg-shadow {
+    fill: var(--line);
+    transition: translate var(--duration-quick) var(--ease-spring);
+  }
+
+  .kg-paper .kg-card {
+    fill: var(--accent);
+  }
+
+  .kg-paper text {
+    fill: var(--on-accent);
+  }
+
+  .kg-research .kg-card {
+    stroke-dasharray: 5 3;
+  }
+
+  a.kg-node {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  a.kg-node:hover .kg-shadow,
+  a.kg-node:focus-visible .kg-shadow {
+    translate: 1.5px 1.5px;
+  }
+
+  a.kg-node:focus-visible {
+    outline: none;
+  }
+
+  a.kg-node:focus-visible .kg-card {
+    stroke-width: 4;
+  }
+
+  .kg-theme text {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-anchor: middle;
+  }
+
+  .kg-rule {
+    fill: var(--accent);
+  }
+
+  .kg-stack text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  .kg-stack circle {
+    fill: var(--line);
+  }
+
+  /* tracing a thread: the lit node and its neighbours stay, the rest fades */
+  .kg-svg[data-active] .kg-node:not(.is-hot) {
+    opacity: 0.18;
+  }
+
+  .kg-svg[data-active] .kg-links line {
+    opacity: 0.06;
+  }
+
+  .kg-svg[data-active] .kg-links line.is-hot {
+    opacity: 0.9;
+    stroke-width: 1.5;
+  }
+
+  .kg-svg.is-dragging,
+  .kg-svg.is-dragging a.kg-node {
+    cursor: grabbing;
+  }
+
+  /* ── list view, for narrow screens ── */
+  .kg-list-theme {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .kg-list-theme h3 {
+    font-size: var(--text-h3);
+    font-weight: 700;
+  }
+
+  .kg-list-theme ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+  }
+
+  .kg-caption {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    text-transform: lowercase;
+  }
+</style>
+
+<script>
+  type Kind = 'project' | 'theme' | 'stack' | 'paper' | 'research';
+  interface N {
+    id: string;
+    x: number;
+    y: number;
+    w: number;
+    kind: Kind;
+    fx?: number | null;
+    fy?: number | null;
+  }
+  interface L {
+    source: string;
+    target: string;
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setup(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('.kg-svg')!;
+    const { nodes, links } = JSON.parse(root.querySelector('[data-kg-data]')!.textContent!) as { nodes: N[]; links: L[] };
+    const els = new Map([...svg.querySelectorAll<SVGGElement>('.kg-node')].map((el) => [el.dataset.id!, el]));
+    const lines = [...svg.querySelectorAll<SVGLineElement>('.kg-links line')];
+
+    const adj = new Map<string, Set<string>>();
+    for (const { source, target } of links) {
+      (adj.get(source) ?? adj.set(source, new Set()).get(source)!).add(target);
+      (adj.get(target) ?? adj.set(target, new Set()).get(target)!).add(source);
+    }
+
+    // ── trace a thread on hover / focus ──
+    let dragging = false;
+    function light(id: string | null) {
+      if (dragging) return;
+      els.forEach((el) => el.classList.remove('is-hot'));
+      lines.forEach((l) => l.classList.remove('is-hot'));
+      if (!id) {
+        delete svg.dataset.active;
+        return;
+      }
+      svg.dataset.active = id;
+      const near = adj.get(id) ?? new Set();
+      els.get(id)?.classList.add('is-hot');
+      near.forEach((n) => els.get(n)?.classList.add('is-hot'));
+      lines.forEach((l) => {
+        if (l.dataset.a === id || l.dataset.b === id) l.classList.add('is-hot');
+      });
+    }
+    const nodeOf = (t: EventTarget | null) => (t as Element | null)?.closest<SVGGElement>('.kg-node');
+    svg.addEventListener('pointerover', (e) => light(nodeOf(e.target)?.dataset.id ?? null));
+    svg.addEventListener('pointerleave', () => light(null));
+    svg.addEventListener('focusin', (e) => light(nodeOf(e.target)?.dataset.id ?? null));
+    svg.addEventListener('focusout', () => light(null));
+
+    // ── drag: d3-force loads on the first real drag ──
+    let sim: import('d3-force').Simulation<N, undefined> | null = null;
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const W = svg.viewBox.baseVal.width;
+    const H = svg.viewBox.baseVal.height;
+    const cx = nodes.reduce((s, n) => s + n.x, 0) / nodes.length;
+    const cy = nodes.reduce((s, n) => s + n.y, 0) / nodes.length;
+
+    function draw() {
+      for (const n of nodes) els.get(n.id)?.setAttribute('transform', `translate(${n.x} ${n.y})`);
+      for (const l of lines) {
+        const a = byId.get(l.dataset.a!)!;
+        const b = byId.get(l.dataset.b!)!;
+        l.setAttribute('x1', String(a.x));
+        l.setAttribute('y1', String(a.y));
+        l.setAttribute('x2', String(b.x));
+        l.setAttribute('y2', String(b.y));
+      }
+    }
+
+    async function live() {
+      if (sim) return sim;
+      const d3 = await import('d3-force');
+      sim = d3
+        .forceSimulation<N>(nodes)
+        .force(
+          'link',
+          d3
+            .forceLink<N, import('d3-force').SimulationLinkDatum<N>>(links.map((l) => ({ ...l })))
+            .id((d) => d.id)
+            .distance((l) => ((l.target as N).kind === 'stack' ? 70 : 110))
+            .strength(0.5),
+        )
+        .force('charge', d3.forceManyBody<N>().strength((d) => (d.kind === 'theme' ? -520 : -260)))
+        .force('collide', d3.forceCollide<N>((d) => d.w / 2 + 10).iterations(2))
+        // the same gentle pull to the middle as the build-time layout, around
+        // where the layout's middle actually is
+        .force('x', d3.forceX<N>(cx).strength(0.03))
+        .force('y', d3.forceY<N>(cy).strength(0.18))
+        .velocityDecay(0.5)
+        .alpha(0)
+        .on('tick', () => {
+          // nothing leaves the frame
+          for (const n of nodes) {
+            n.x = Math.max(n.w / 2, Math.min(W - n.w / 2, n.x));
+            n.y = Math.max(16, Math.min(H - 16, n.y));
+          }
+          draw();
+        });
+      return sim;
+    }
+
+    const toSvg = (e: PointerEvent) => {
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+      return { x: p.x, y: p.y };
+    };
+
+    let held: N | null = null;
+    let start: { x: number; y: number } | null = null;
+    let moved = false;
+
+    svg.addEventListener('pointerdown', (e) => {
+      const el = nodeOf(e.target);
+      if (!el || e.button !== 0 || still.matches) return;
+      held = byId.get(el.dataset.id!) ?? null;
+      start = { x: e.clientX, y: e.clientY };
+      moved = false;
+      live(); // start loading now, so it's ready by the time the drag is real
+    });
+
+    svg.addEventListener('pointermove', async (e) => {
+      if (!held || !start) return;
+      if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) return;
+      if (!moved) {
+        moved = true;
+        dragging = true;
+        svg.classList.add('is-dragging');
+        svg.setPointerCapture(e.pointerId);
+      }
+      const s = await live();
+      const p = toSvg(e);
+      held.fx = p.x;
+      held.fy = p.y;
+      s.alphaTarget(0.12).restart();
+    });
+
+    const release = () => {
+      if (held) {
+        held.fx = null;
+        held.fy = null;
+      }
+      sim?.alphaTarget(0);
+      held = null;
+      start = null;
+      dragging = false;
+      svg.classList.remove('is-dragging');
+    };
+    svg.addEventListener('pointerup', release);
+    svg.addEventListener('pointercancel', release);
+
+    // a drag is not a click: don't follow the link after moving a node
+    svg.addEventListener(
+      'click',
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          moved = false;
+        }
+      },
+      true,
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-kg]').forEach(setup);
+</script>

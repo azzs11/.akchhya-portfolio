@@ -11,10 +11,13 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/projects';
+import { getGraph } from '../lib/graph';
+import KnowledgeGraph from '../components/KnowledgeGraph.astro';
 
 // hand-written projects first, then the rest of my github (see src/lib/projects.ts)
 const projects = await getProjects();
 // projects with a written case study, at /build/<case study file name>
+const graph = await getGraph();
 const studies = new Map((await getCollection('caseStudies')).map((c) => [c.data.project.id, c.id]));
 
 // ".net" can't be an id, so every tag gets a slug for ids and data attributes
@@ -52,6 +55,22 @@ const filterCss = [
         systems i’ve designed, built and measured. every number comes with the conditions it was measured under.
       </p>
     </header>
+
+    <div class="views">
+    <!-- two views of the same work, switched with a radio pair and :has(), no js -->
+    <fieldset class="view-switch">
+      <legend class="label">view</legend>
+      <div class="chips">
+        <input type="radio" name="view" id="v-ledger" value="ledger" class="sr-only" checked />
+        <label for="v-ledger" class="chip">ledger</label>
+        <input type="radio" name="view" id="v-graph" value="graph" class="sr-only" />
+        <label for="v-graph" class="chip">graph</label>
+      </div>
+    </fieldset>
+
+    <div class="graph-view">
+      <KnowledgeGraph graph={graph} caption="how the work connects. hover to trace a thread, drag to pull it." />
+    </div>
 
     <div class="ledger">
       <fieldset class="filter">
@@ -149,10 +168,40 @@ const filterCss = [
       <p class="count label" aria-hidden="true"></p>
       <p class="sr-only" aria-live="polite" data-filter-status></p>
     </div>
+    </div>
   </div>
 </Base>
 
 <style>
+  /* ── ledger | graph ── */
+  .views {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .view-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .view-switch legend {
+    float: left; /* sit beside the chips, not above them */
+  }
+
+  .graph-view {
+    display: none;
+  }
+
+  .views:has(#v-graph:checked) .graph-view {
+    display: block;
+  }
+
+  .views:has(#v-graph:checked) .ledger {
+    display: none;
+  }
+
   .ledger {
     container-type: inline-size;
     display: flex;
