@@ -10,7 +10,10 @@ import Base from '../layouts/Base.astro';
 import Annotated from '../components/Annotated.astro';
 import Citation from '../components/Citation.astro';
 import { contact } from '../data/rooms';
+import KnowledgeGraph from '../components/KnowledgeGraph.astro';
+import { getGraph } from '../lib/graph';
 
+const graph = await getGraph();
 const papers = (await getCollection('papers')).sort((a, b) => b.data.year - a.data.year);
 
 const next = [
@@ -138,8 +141,13 @@ const askMeAbout = [
       </ol>
     </section>
 
+    <section aria-labelledby="connects" class="section">
+      <h2 id="connects" class="section-head"><span class="section-num">6</span> how it connects</h2>
+      <KnowledgeGraph graph={graph} caption="the research themes and the projects that carry them. hover to trace a thread, drag to pull it." />
+    </section>
+
     <section aria-labelledby="ask" class="section">
-      <h2 id="ask" class="section-head"><span class="section-num">6</span> ask me about</h2>
+      <h2 id="ask" class="section-head"><span class="section-num">7</span> ask me about</h2>
       <div class="ask">
         <ul class="flex flex-col gap-2">
           {askMeAbout.map((t) => <li>{t}</li>)}
