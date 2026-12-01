@@ -6,7 +6,7 @@
     "language": "Python",
     "topics": [],
     "created": "2025-10-30",
-    "pushed": "2026-11-30"
+    "pushed": "2026-12-01"
   },
   {
     "name": "chronolog",
@@ -16,6 +16,15 @@
     "language": "TypeScript",
     "topics": [],
     "created": "2025-11-28",
+    "pushed": "2026-11-27"
+  },
+  {
+    "name": "customer-retention-analysis",
+    "url": "https://github.com/azzs11/customer-retention-analysis",
+    "description": "your one line here",
+    "language": "Jupyter Notebook",
+    "topics": [],
+    "created": "2026-01-28",
     "pushed": "2026-11-27"
   },
   {
