@@ -5,6 +5,10 @@ import Button from '../components/Button.astro';
 import CatalogueCard from '../components/CatalogueCard.astro';
 import Annotated from '../components/Annotated.astro';
 import ExplodedStack from '../components/ExplodedStack.astro';
+import KnowledgeGraph from '../components/KnowledgeGraph.astro';
+import { getGraph } from '../lib/graph';
+
+const graph = await getGraph();
 
 const palette = [
   { name: 'paper', hex: '#FBF0E8', role: 'canvas', note: 'ink on it 16.5:1', cls: 'bg-paper text-ink' },
@@ -129,6 +133,12 @@ const themes = ['light', 'night'] as const;
           { name: 'shared store', note: 'Redis, with Lua scripts and the store’s own clock.' },
         ]}
       />
+    </section>
+
+    <section aria-labelledby="graph" class="flex flex-col gap-6" data-room="researcher">
+      <h2 id="graph" class="text-h2">knowledge graph</h2>
+      <p class="max-w-prose text-small">KnowledgeGraph.astro: laid out with d3-force at build time and shipped as svg. Hover or focus to trace a thread; dragging loads d3-force and brings it to life. Narrow screens get the list.</p>
+      <KnowledgeGraph graph={graph} caption="how the work connects. hover to trace a thread, drag to pull it." />
     </section>
 
     <section aria-labelledby="links" class="flex flex-col gap-6">
