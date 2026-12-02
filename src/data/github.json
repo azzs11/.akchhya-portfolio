@@ -1,14 +1,5 @@
 [
   {
-    "name": "heritagerec",
-    "url": "https://github.com/azzs11/heritagerec",
-    "description": "Multilingual heritage retrieval and recommendation: a knowledge-graph and text retrieval, and a public benchmark.",
-    "language": "Python",
-    "topics": [],
-    "created": "2025-10-30",
-    "pushed": "2026-12-01"
-  },
-  {
     "name": "chronolog",
     "url": "https://github.com/azzs11/chronolog",
     "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
@@ -16,16 +7,16 @@
     "language": "TypeScript",
     "topics": [],
     "created": "2025-11-28",
-    "pushed": "2026-11-27"
+    "pushed": "2026-12-02"
   },
   {
-    "name": "customer-retention-analysis",
-    "url": "https://github.com/azzs11/customer-retention-analysis",
-    "description": "your one line here",
-    "language": "Jupyter Notebook",
+    "name": "heritagerec",
+    "url": "https://github.com/azzs11/heritagerec",
+    "description": "Multilingual heritage retrieval and recommendation: a knowledge-graph and text retrieval, and a public benchmark.",
+    "language": "Python",
     "topics": [],
-    "created": "2026-01-28",
-    "pushed": "2026-11-27"
+    "created": "2025-10-30",
+    "pushed": "2026-12-02"
   },
   {
     "name": "pigeonhole",
