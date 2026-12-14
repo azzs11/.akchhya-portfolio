@@ -1,5 +1,28 @@
 [
   {
+    "name": "mangrove",
+    "url": "https://github.com/azzs11/mangrove",
+    "description": "Exact, checkable ground truth for ReLU networks: linear regions in exact arithmetic, certified maxima with a standalone checker, and an exam for neural-network verifiers",
+    "homepage": "https://azzs11.github.io/mangrove/",
+    "language": "Python",
+    "topics": [
+      "deep-learning-theory",
+      "exact-arithmetic",
+      "formal-verification",
+      "interpretability",
+      "linear-regions",
+      "neural-network-verification",
+      "polyhedral-geometry",
+      "proof-certificates",
+      "pytorch",
+      "relu-networks",
+      "tropical-geometry",
+      "vnn-comp"
+    ],
+    "created": "2026-12-11",
+    "pushed": "2026-12-14"
+  },
+  {
     "name": "chronolog",
     "url": "https://github.com/azzs11/chronolog",
     "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
