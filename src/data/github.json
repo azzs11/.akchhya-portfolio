@@ -1,5 +1,31 @@
 [
   {
+    "name": "presage",
+    "url": "https://github.com/azzs11/presage",
+    "description": "RV32I core in Chisel with requantization instructions proved bit-exact against TensorFlow Lite Micro: riscv-formal, SAW proofs, differential testing against Spike",
+    "language": "Scala",
+    "topics": [
+      "chisel",
+      "cryptol",
+      "formal-verification",
+      "hardware",
+      "int8",
+      "isa-extension",
+      "pipeline",
+      "quantization",
+      "risc-v",
+      "riscv",
+      "riscv-formal",
+      "rv32i",
+      "saw",
+      "spike",
+      "tflite-micro",
+      "tinyml"
+    ],
+    "created": "2026-12-13",
+    "pushed": "2026-12-15"
+  },
+  {
     "name": "mangrove",
     "url": "https://github.com/azzs11/mangrove",
     "description": "Exact, checkable ground truth for ReLU networks: linear regions in exact arithmetic, certified maxima with a standalone checker, and an exam for neural-network verifiers",
