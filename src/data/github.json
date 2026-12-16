@@ -1,5 +1,15 @@
 [
   {
+    "name": "chronolog",
+    "url": "https://github.com/azzs11/chronolog",
+    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
+    "homepage": "https://chronolog.akchhya.xyz/incidents",
+    "language": "TypeScript",
+    "topics": [],
+    "created": "2025-11-28",
+    "pushed": "2026-12-16"
+  },
+  {
     "name": "presage",
     "url": "https://github.com/azzs11/presage",
     "description": "RV32I core in Chisel with requantization instructions proved bit-exact against TensorFlow Lite Micro: riscv-formal, SAW proofs, differential testing against Spike",
@@ -23,7 +33,7 @@
       "tinyml"
     ],
     "created": "2026-12-13",
-    "pushed": "2026-12-15"
+    "pushed": "2026-12-16"
   },
   {
     "name": "mangrove",
@@ -47,16 +57,6 @@
     ],
     "created": "2026-12-11",
     "pushed": "2026-12-14"
-  },
-  {
-    "name": "chronolog",
-    "url": "https://github.com/azzs11/chronolog",
-    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
-    "homepage": "https://chronolog.akchhya.xyz/incidents",
-    "language": "TypeScript",
-    "topics": [],
-    "created": "2025-11-28",
-    "pushed": "2026-12-09"
   },
   {
     "name": "heritagerec",
