@@ -1,13 +1,12 @@
 [
   {
-    "name": "chronolog",
-    "url": "https://github.com/azzs11/chronolog",
-    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
-    "homepage": "https://chronolog.akchhya.xyz/incidents",
-    "language": "TypeScript",
+    "name": "blameworthy",
+    "url": "https://github.com/azzs11/blameworthy",
+    "description": "Training-data attribution, graded against exact leave-one-out truth.",
+    "language": "Python",
     "topics": [],
-    "created": "2025-11-28",
-    "pushed": "2026-12-16"
+    "created": "2026-12-16",
+    "pushed": "2026-12-17"
   },
   {
     "name": "presage",
@@ -33,6 +32,26 @@
       "tinyml"
     ],
     "created": "2026-12-13",
+    "pushed": "2026-12-17"
+  },
+  {
+    "name": "chronolog",
+    "url": "https://github.com/azzs11/chronolog",
+    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
+    "homepage": "https://chronolog.akchhya.xyz/incidents",
+    "language": "TypeScript",
+    "topics": [],
+    "created": "2025-11-28",
+    "pushed": "2026-12-16"
+  },
+  {
+    "name": "RateLab",
+    "url": "https://github.com/azzs11/RateLab",
+    "description": "Distributed rate limiter in Rust that measures its own accuracy. Five coordination strategies, adaptive quota leasing, adaptive concurrency limits, token-aware LLM limits, live WASM playground. On crates.io as ratelab.",
+    "homepage": "https://azzs11.github.io/RateLab/",
+    "language": "Rust",
+    "topics": [],
+    "created": "2025-12-05",
     "pushed": "2026-12-16"
   },
   {
@@ -93,15 +112,5 @@
     "topics": [],
     "created": "2026-11-23",
     "pushed": "2026-11-25"
-  },
-  {
-    "name": "RateLab",
-    "url": "https://github.com/azzs11/RateLab",
-    "description": "Distributed rate limiter in Rust that measures its own accuracy. Five coordination strategies, adaptive quota leasing, adaptive concurrency limits, token-aware LLM limits, live WASM playground. On crates.io as ratelab.",
-    "homepage": "https://azzs11.github.io/RateLab/",
-    "language": "Rust",
-    "topics": [],
-    "created": "2025-12-05",
-    "pushed": "2026-11-22"
   }
 ]
