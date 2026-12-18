@@ -9,6 +9,15 @@
     "pushed": "2026-12-17"
   },
   {
+    "name": "otherwise",
+    "url": "https://github.com/azzs11/otherwise",
+    "description": "Deep treatment-effect estimation and uplift decisions, with validation you can trust on real data.",
+    "language": "Python",
+    "topics": [],
+    "created": "2026-12-16",
+    "pushed": "2026-12-17"
+  },
+  {
     "name": "presage",
     "url": "https://github.com/azzs11/presage",
     "description": "RV32I core in Chisel with requantization instructions proved bit-exact against TensorFlow Lite Micro: riscv-formal, SAW proofs, differential testing against Spike",
