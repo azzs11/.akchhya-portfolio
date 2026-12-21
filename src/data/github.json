@@ -1,5 +1,42 @@
 [
   {
+    "name": "chronolog",
+    "url": "https://github.com/azzs11/chronolog",
+    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
+    "homepage": "https://chronolog.akchhya.xyz/incidents",
+    "language": "TypeScript",
+    "topics": [],
+    "created": "2025-11-28",
+    "pushed": "2026-12-20"
+  },
+  {
+    "name": "heritagerec",
+    "url": "https://github.com/azzs11/heritagerec",
+    "description": "Multilingual heritage retrieval and recommendation: a knowledge-graph and text retrieval, and a public benchmark.",
+    "language": "Python",
+    "topics": [],
+    "created": "2025-10-30",
+    "pushed": "2026-12-20"
+  },
+  {
+    "name": "pigeonhole",
+    "url": "https://github.com/azzs11/pigeonhole",
+    "description": "Durable, idempotent email delivery for .NET with provider failover and an Agent Send Guard that lets AI agents send mail safely. Includes MailChaos, a failure-injection benchmark.",
+    "language": "C#",
+    "topics": [],
+    "created": "2026-02-02",
+    "pushed": "2026-12-20"
+  },
+  {
+    "name": "sprout",
+    "url": "https://github.com/azzs11/sprout",
+    "description": "Your codebase's memory: ask why a line exists and get answers cited from git history, and warn people and AI agents before they undo a past fix. Local-first CLI + MCP server. Early stage.",
+    "language": "Python",
+    "topics": [],
+    "created": "2026-11-22",
+    "pushed": "2026-12-20"
+  },
+  {
     "name": "blameworthy",
     "url": "https://github.com/azzs11/blameworthy",
     "description": "Training-data attribution, graded against exact leave-one-out truth.",
@@ -44,16 +81,6 @@
     "pushed": "2026-12-17"
   },
   {
-    "name": "chronolog",
-    "url": "https://github.com/azzs11/chronolog",
-    "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
-    "homepage": "https://chronolog.akchhya.xyz/incidents",
-    "language": "TypeScript",
-    "topics": [],
-    "created": "2025-11-28",
-    "pushed": "2026-12-16"
-  },
-  {
     "name": "RateLab",
     "url": "https://github.com/azzs11/RateLab",
     "description": "Distributed rate limiter in Rust that measures its own accuracy. Five coordination strategies, adaptive quota leasing, adaptive concurrency limits, token-aware LLM limits, live WASM playground. On crates.io as ratelab.",
@@ -85,33 +112,6 @@
     ],
     "created": "2026-12-11",
     "pushed": "2026-12-14"
-  },
-  {
-    "name": "heritagerec",
-    "url": "https://github.com/azzs11/heritagerec",
-    "description": "Multilingual heritage retrieval and recommendation: a knowledge-graph and text retrieval, and a public benchmark.",
-    "language": "Python",
-    "topics": [],
-    "created": "2025-10-30",
-    "pushed": "2026-12-09"
-  },
-  {
-    "name": "pigeonhole",
-    "url": "https://github.com/azzs11/pigeonhole",
-    "description": "Durable, idempotent email delivery for .NET with provider failover and an Agent Send Guard that lets AI agents send mail safely. Includes MailChaos, a failure-injection benchmark.",
-    "language": "C#",
-    "topics": [],
-    "created": "2026-02-02",
-    "pushed": "2026-11-26"
-  },
-  {
-    "name": "sprout",
-    "url": "https://github.com/azzs11/sprout",
-    "description": "Your codebase's memory: ask why a line exists and get answers cited from git history, and warn people and AI agents before they undo a past fix. Local-first CLI + MCP server. Early stage.",
-    "language": "Python",
-    "topics": [],
-    "created": "2026-11-22",
-    "pushed": "2026-11-26"
   },
   {
     "name": "refract",
