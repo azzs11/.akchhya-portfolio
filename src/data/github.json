@@ -1,5 +1,31 @@
 [
   {
+    "name": "presage",
+    "url": "https://github.com/azzs11/presage",
+    "description": "RV32I core in Chisel with requantization instructions proved bit-exact against TensorFlow Lite Micro: riscv-formal, SAW proofs, differential testing against Spike",
+    "language": "Scala",
+    "topics": [
+      "chisel",
+      "cryptol",
+      "formal-verification",
+      "hardware",
+      "int8",
+      "isa-extension",
+      "pipeline",
+      "quantization",
+      "risc-v",
+      "riscv",
+      "riscv-formal",
+      "rv32i",
+      "saw",
+      "spike",
+      "tflite-micro",
+      "tinyml"
+    ],
+    "created": "2026-12-13",
+    "pushed": "2026-12-21"
+  },
+  {
     "name": "chronolog",
     "url": "https://github.com/azzs11/chronolog",
     "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
@@ -52,32 +78,6 @@
     "language": "Python",
     "topics": [],
     "created": "2026-12-16",
-    "pushed": "2026-12-17"
-  },
-  {
-    "name": "presage",
-    "url": "https://github.com/azzs11/presage",
-    "description": "RV32I core in Chisel with requantization instructions proved bit-exact against TensorFlow Lite Micro: riscv-formal, SAW proofs, differential testing against Spike",
-    "language": "Scala",
-    "topics": [
-      "chisel",
-      "cryptol",
-      "formal-verification",
-      "hardware",
-      "int8",
-      "isa-extension",
-      "pipeline",
-      "quantization",
-      "risc-v",
-      "riscv",
-      "riscv-formal",
-      "rv32i",
-      "saw",
-      "spike",
-      "tflite-micro",
-      "tinyml"
-    ],
-    "created": "2026-12-13",
     "pushed": "2026-12-17"
   },
   {
