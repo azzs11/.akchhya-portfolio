@@ -1,5 +1,14 @@
 [
   {
+    "name": "rollcall",
+    "url": "https://github.com/azzs11/rollcall",
+    "description": "Which training rollouts taught a model a behavior, and how much retraining it takes to know",
+    "language": "Python",
+    "topics": [],
+    "created": "2026-12-21",
+    "pushed": "2026-12-22"
+  },
+  {
     "name": "presage",
     "url": "https://github.com/azzs11/presage",
     "description": "RV32I core in Chisel with requantization instructions proved bit-exact against TensorFlow Lite Micro: riscv-formal, SAW proofs, differential testing against Spike",
