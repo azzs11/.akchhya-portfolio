@@ -1,11 +1,30 @@
 [
   {
+    "name": "refract",
+    "url": "https://github.com/azzs11/refract",
+    "description": "Same pattern, different meaning: see exactly where. Refract compiles one regex (look-around included) into automata for JavaScript, Python, Go, Java and Rust, finds the shortest input where the engines disagree, predicts ReDoS per engine, and confirms every answer on the real engines.",
+    "language": "Rust",
+    "topics": [],
+    "created": "2026-11-23",
+    "pushed": "2026-12-25"
+  },
+  {
     "name": "pigeonhole",
     "url": "https://github.com/azzs11/pigeonhole",
     "description": "Durable, idempotent email delivery for .NET with provider failover and an Agent Send Guard that lets AI agents send mail safely. Includes MailChaos, a failure-injection benchmark.",
     "language": "C#",
     "topics": [],
     "created": "2026-02-02",
+    "pushed": "2026-12-24"
+  },
+  {
+    "name": "RateLab",
+    "url": "https://github.com/azzs11/RateLab",
+    "description": "Distributed rate limiter in Rust that measures its own accuracy. Five coordination strategies, adaptive quota leasing, adaptive concurrency limits, token-aware LLM limits, live WASM playground. On crates.io as ratelab.",
+    "homepage": "https://azzs11.github.io/RateLab/",
+    "language": "Rust",
+    "topics": [],
+    "created": "2025-12-05",
     "pushed": "2026-12-24"
   },
   {
@@ -25,15 +44,6 @@
     "language": "TypeScript",
     "topics": [],
     "created": "2025-11-28",
-    "pushed": "2026-12-23"
-  },
-  {
-    "name": "refract",
-    "url": "https://github.com/azzs11/refract",
-    "description": "Same pattern, different meaning: see exactly where. Refract compiles one regex (look-around included) into automata for JavaScript, Python, Go, Java and Rust, finds the shortest input where the engines disagree, predicts ReDoS per engine, and confirms every answer on the real engines.",
-    "language": "Rust",
-    "topics": [],
-    "created": "2026-11-23",
     "pushed": "2026-12-23"
   },
   {
@@ -97,16 +107,6 @@
     "topics": [],
     "created": "2026-12-16",
     "pushed": "2026-12-17"
-  },
-  {
-    "name": "RateLab",
-    "url": "https://github.com/azzs11/RateLab",
-    "description": "Distributed rate limiter in Rust that measures its own accuracy. Five coordination strategies, adaptive quota leasing, adaptive concurrency limits, token-aware LLM limits, live WASM playground. On crates.io as ratelab.",
-    "homepage": "https://azzs11.github.io/RateLab/",
-    "language": "Rust",
-    "topics": [],
-    "created": "2025-12-05",
-    "pushed": "2026-12-16"
   },
   {
     "name": "mangrove",
