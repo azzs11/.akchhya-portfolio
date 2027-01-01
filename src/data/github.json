@@ -1,5 +1,23 @@
 [
   {
+    "name": "rollcall",
+    "url": "https://github.com/azzs11/rollcall",
+    "description": "Which training rollouts taught a model a behavior, and how much retraining it takes to know",
+    "language": "Python",
+    "topics": [],
+    "created": "2026-12-21",
+    "pushed": "2027-01-01"
+  },
+  {
+    "name": "blameworthy",
+    "url": "https://github.com/azzs11/blameworthy",
+    "description": "Training-data attribution, graded against exact leave-one-out truth.",
+    "language": "Python",
+    "topics": [],
+    "created": "2026-12-16",
+    "pushed": "2026-12-31"
+  },
+  {
     "name": "chronolog",
     "url": "https://github.com/azzs11/chronolog",
     "description": "Open root-cause engine for logs. Ranks which service broke first, cites the log lines behind it, and is benchmarked on 359 real incidents.",
@@ -38,15 +56,6 @@
     "pushed": "2026-12-24"
   },
   {
-    "name": "blameworthy",
-    "url": "https://github.com/azzs11/blameworthy",
-    "description": "Training-data attribution, graded against exact leave-one-out truth.",
-    "language": "Python",
-    "topics": [],
-    "created": "2026-12-16",
-    "pushed": "2026-12-23"
-  },
-  {
     "name": "sprout",
     "url": "https://github.com/azzs11/sprout",
     "description": "Your codebase's memory: ask why a line exists and get answers cited from git history, and warn people and AI agents before they undo a past fix. Local-first CLI + MCP server. Early stage.",
@@ -54,15 +63,6 @@
     "topics": [],
     "created": "2026-11-22",
     "pushed": "2026-12-23"
-  },
-  {
-    "name": "rollcall",
-    "url": "https://github.com/azzs11/rollcall",
-    "description": "Which training rollouts taught a model a behavior, and how much retraining it takes to know",
-    "language": "Python",
-    "topics": [],
-    "created": "2026-12-21",
-    "pushed": "2026-12-22"
   },
   {
     "name": "presage",
